@@ -1,4 +1,28 @@
 plugins { id 'com.android.application' version '8.7.3' }
-android { namespace 'com.tdt.player'; compileSdk 35
- defaultConfig { applicationId 'com.tdt.player'; minSdk 23; targetSdk 32; versionCode (System.getenv('GITHUB_RUN_NUMBER') ? 1000 + System.getenv('GITHUB_RUN_NUMBER').toInteger() : 30); versionName '4.4' }
+
+def signingReady = ['TV_SIGNING_STORE_FILE', 'TV_SIGNING_STORE_PASSWORD', 'TV_SIGNING_KEY_ALIAS', 'TV_SIGNING_KEY_PASSWORD'].every { project.hasProperty(it) }
+
+android {
+    namespace 'com.tdt.player'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.tdt.player'
+        minSdk 23
+        targetSdk 32
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ? 1000 + System.getenv('GITHUB_RUN_NUMBER').toInteger() : 30)
+        versionName '4.4'
+    }
+    if (signingReady) {
+        signingConfigs {
+            release {
+                storeFile file(project.property('TV_SIGNING_STORE_FILE'))
+                storePassword project.property('TV_SIGNING_STORE_PASSWORD')
+                keyAlias project.property('TV_SIGNING_KEY_ALIAS')
+                keyPassword project.property('TV_SIGNING_KEY_PASSWORD')
+            }
+        }
+        buildTypes {
+            release { signingConfig signingConfigs.release }
+        }
+    }
 }
