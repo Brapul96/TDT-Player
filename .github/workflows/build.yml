@@ -17,7 +17,7 @@ jobs:
           gradle-version: '8.9'
       - name: Generate sharp Android TV launcher banner
         run: |
-          python3 -m pip install --user pillow
+          python3 -m pip install --user --break-system-packages pillow
           mkdir -p app/src/main/res/drawable-nodpi
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
