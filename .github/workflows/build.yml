@@ -15,11 +15,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Install selected TV banner
+      - name: Generate sharp Android TV launcher banner
         run: |
+          python3 -m pip install --user pillow
           mkdir -p app/src/main/res/drawable-nodpi
-          echo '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' | base64 -d > app/src/main/res/drawable-nodpi/tv_logo.jpg
-          rm -f app/src/main/res/drawable/tv_logo.xml
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          im=Image.new("RGB",(1280,720),(12,12,15))
+          d=ImageDraw.Draw(im)
+          for y in range(720):
+              t=y/719
+              d.line((0,y,1280,y),fill=(int(12+13*t),int(12+5*t),int(15+8*t)))
+          d.rounded_rectangle((90,145,490,575),radius=100,fill=(174,22,43))
+          d.rounded_rectangle((113,169,467,551),radius=82,fill=(223,35,59))
+          d.polygon([(242,260),(242,458),(405,360)],fill="white")
+          font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          title=ImageFont.truetype(font,112)
+          sub=ImageFont.truetype(font,88)
+          d.text((555,246),"TV en",font=title,fill=(250,250,251),stroke_width=0)
+          d.text((555,374),"VIVO",font=sub,fill=(255,65,86),stroke_width=0)
+          d.rounded_rectangle((557,503,1020,511),radius=4,fill=(180,31,52))
+          im.save("app/src/main/res/drawable-nodpi/tv_banner.png",optimize=True)
+          PY
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
