@@ -42,3 +42,27 @@ jobs:
         with:
           name: TDT-Player-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Build signed release APK (when signing secrets are configured)
+        env:
+          TV_SIGNING_KEYSTORE_BASE64: ${{ secrets.TV_SIGNING_KEYSTORE_BASE64 }}
+          TV_SIGNING_STORE_PASSWORD: ${{ secrets.TV_SIGNING_STORE_PASSWORD }}
+          TV_SIGNING_KEY_ALIAS: ${{ secrets.TV_SIGNING_KEY_ALIAS }}
+          TV_SIGNING_KEY_PASSWORD: ${{ secrets.TV_SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$TV_SIGNING_KEYSTORE_BASE64" ] || [ -z "$TV_SIGNING_STORE_PASSWORD" ] || [ -z "$TV_SIGNING_KEY_ALIAS" ] || [ -z "$TV_SIGNING_KEY_PASSWORD" ]; then
+            echo "Signing secrets not configured; skipping signed release."
+            exit 0
+          fi
+          echo "$TV_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tv-release.jks"
+          gradle assembleRelease \
+            -PTV_SIGNING_STORE_FILE="$RUNNER_TEMP/tv-release.jks" \
+            -PTV_SIGNING_STORE_PASSWORD="$TV_SIGNING_STORE_PASSWORD" \
+            -PTV_SIGNING_KEY_ALIAS="$TV_SIGNING_KEY_ALIAS" \
+            -PTV_SIGNING_KEY_PASSWORD="$TV_SIGNING_KEY_PASSWORD"
+      - name: Upload signed release APK
+        if: ${{ hashFiles('app/build/outputs/apk/release/*.apk') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: TV-en-VIVO-signed-APK
+          path: app/build/outputs/apk/release/*.apk
